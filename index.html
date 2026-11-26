@@ -72,6 +72,8 @@ dialog dd{margin:2px 0 0}
 .sugg{display:inline-block;margin-top:6px;border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:14px;padding:3px 10px;font:inherit;font-size:.85rem;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:manipulation}
 .sugg[hidden]{display:none}
 footer{text-align:center;color:var(--muted);font-size:.9rem;padding:14px 0 24px}
+.note.err{color:var(--danger)}
+footer .dua{margin-top:4px;font-weight:700;font-size:1rem;color:var(--text)}
 </style>
 </head>
 <body>
@@ -99,6 +101,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:14px 0 24px}
   <div class="card">
     <label for="trips">الانتقالات</label>
     <textarea id="trips" placeholder="8 الجيزة&#10;50 تذكرة&#10;..."></textarea>
+    <div class="note err" id="multi" hidden></div>
   </div>
   <div class="card"><div class="out" id="o1" data-copy></div></div>
   <div class="card"><div class="out" id="o2" data-copy></div></div>
@@ -114,7 +117,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:14px 0 24px}
       <button class="btn danger" id="wipe" type="button">مسح كل البيانات</button>
     </div>
   </div>
-<footer>تم عمل هذه الصفحة بواسطة عبد الرحمن اشرف باستخدام الذكاء الاصطناعي ... أسألكم الدعاء لأمي</footer>
+<footer><div>تم عمل هذه الصفحة بواسطة عبد الرحمن اشرف باستخدام الذكاء الاصطناعي</div><div class="dua">أسألكم الدعاء لأمي</div></footer>
 </main>
 <dialog id="helpDlg">
   <h2>طريقة الاستخدام</h2>
@@ -126,8 +129,8 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:14px 0 24px}
     <dt>العهدة والرصيد</dt><dd>اكتب المبلغ الذي معك في العهدة، والمتبقي من قبل في الرصيد.</dd>
     <dt>زر (−) داخل الرصيد</dt><dd>يجعل الرصيد سالبًا (عليك مبلغ). اضغطه مرة ثانية لإلغاء السالب.</dd>
     <dt>اقتراح آخر باقي</dt><dd>عندما يكون الرصيد فارغًا ويوجد باقي في آخر يوم محفوظ بالسجل، يظهر زر صغير تحت الرصيد لإدخاله بضغطة واحدة.</dd>
-    <dt>الانتقالات</dt><dd>اكتب كل بند في سطر مثل «8 الجيزة». تجمع الصفحة كل الأرقام تلقائيًا وتتجاهل الكلام.</dd>
-    <dt>المجموع والتقرير</dt><dd>اضغط على أي مربع منهما لنسخه. الباقي = العهدة + الرصيد − مجموع الانتقالات.</dd>
+    <dt>الانتقالات</dt><dd>اكتب كل بند في سطر مثل «8 الجيزة». يُحتسب أول رقم في كل سطر فقط، فإن كان في السطر أكثر من رقم يظهر تنبيه صغير تحت الخانة. والسطر الذي ليس فيه أي رقم لا يدخل في المجموع، ويظهر في التقرير بين ==> و <==.</dd>
+    <dt>المجموع والتقرير</dt><dd>اضغط على أي مربع منهما لنسخه. تتحول كل الأرقام العربية إلى إنجليزية في التقرير. الباقي = العهدة + الرصيد − مجموع الانتقالات.</dd>
     <dt>حفظ</dt><dd>يحفظ اليوم في السجل ثم يفرّغ العهدة والانتقالات، ويضع الباقي في الرصيد، ويحدّث التاريخ إلى الافتراضي. حفظ نفس التاريخ مرة ثانية يستبدل المحفوظ.</dd>
     <dt>تفريغ الحقول</dt><dd>يمسح الحقول ويرجع التاريخ إلى الافتراضي دون تغيير السجل.</dd>
     <dt>السجل</dt><dd>يحتفظ بآخر 3 أيام محفوظة. «حذف» يزيل اليوم من السجل.</dd>
@@ -165,9 +168,11 @@ function norm(s){
           .replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776)
           .replace(/٫/g,".");
 }
+// أرقام كل صف على حدة (بعد توحيد الأرقام العربية)
+function rowNums(text){return norm(text||"").split("\n").map(l=>l.match(/\d+(?:\.\d+)?/g)||[])}
+// يُحتسب أول رقم فقط في كل صف
 function sumNums(text){
-  const m=norm(text||"").match(/\d+(?:\.\d+)?/g)||[];
-  const t=m.reduce((a,b)=>a+parseFloat(b),0);
+  const t=rowNums(text).reduce((a,m)=>a+(m.length?parseFloat(m[0]):0),0);
   return Math.round(t*1000)/1000;
 }
 function num(v){const x=parseFloat(norm(v||"").replace(/[^\d.\-]/g,""));return isNaN(x)?0:x}
@@ -203,7 +208,15 @@ function render(){
   const total=sumNums(trips);
   const cust=num($("cust").value), bal=num($("bal").value);
   const left=r(cust+bal-total);
-  const lines=trips.split("\n").map(l=>l.replace(/\s+$/,"")).filter(l=>l.trim());
+  const rows=trips.split("\n"), rn=rowNums(trips), lines=[], multi=[];
+  rows.forEach((l,i)=>{
+    if(rn[i].length>1) multi.push(i+1);
+    const t=l.replace(/\s+$/,"");
+    if(!t.trim()) return;
+    lines.push(rn[i].length?t:"==> "+t.trim()+" <==");
+  });
+  $("multi").hidden=!multi.length;
+  if(multi.length) $("multi").textContent="⚠️ "+(multi.length>1?"الصفوف ":"الصف ")+multi.join("، ")+" فيه أكثر من رقم، تم احتساب الرقم الأول فقط.";
   $("neg").classList.toggle("on",bal<0||norm($("bal").value).trim().startsWith("-"));
   const sl=lastLeft(), showS=!editing&&!$("bal").value.trim()&&sl!==0;
   $("sugg").hidden=!showS;
@@ -213,7 +226,7 @@ function render(){
   $("o1").innerHTML="<small>مجموع الانتقالات (اضغط للنسخ)</small>";
   $("o1").dataset.text=String(total);
   $("o1").append(document.createTextNode("مجموع الانتقالات: "+total));
-  const rep=`> ${fmt(d)}\n\nالعهدة: ${r(cust)}\nالرصيد: ${r(bal)}\n\nالانتقالات:\n${lines.join("\n")}\n\nمجموع الانتقالات: ${total}\nالباقي: ${left}`;
+  const rep=norm(`> ${fmt(d)}\n\nالعهدة: ${r(cust)}\nالرصيد: ${r(bal)}\n\nالانتقالات:\n${lines.join("\n")}\n\nمجموع الانتقالات: ${total}\nالباقي: ${left}`);
   $("o2").innerHTML="<small>التقرير الشامل (اضغط للنسخ)</small>";
   $("o2").dataset.text=rep;
   $("o2").append(document.createTextNode(rep));
