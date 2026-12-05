@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>التخمين الأسرع</title><meta name="theme-color" content="#6c4cf1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>التخمين الأسرع</title><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#10206b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f6f4ff;--c:#fff;--t:#1d1b2e;--m:#6b6880;--p:#6c4cf1;--r:#e03a3a;--b:#e4e0f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131f;--c:#211e30;--t:#f1eefc;--m:#a29fb8;--b:#34304a}}
@@ -44,6 +44,7 @@ body{background:var(--bgi) fixed;background-color:var(--bg)}
 .thm em{font-style:normal;font-size:.82em;font-weight:700;padding:4px 0;text-align:center;background:#0000004d;color:#fff}
 .thm.on{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 35%,transparent)}.thm.on::after{content:"✓";position:absolute;top:4px;left:6px;color:#fff;background:var(--p);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:.8em}
 .ft{margin:28px 0 8px;text-align:center;color:var(--m);font-size:.88em;line-height:1.9}.ft hr{border:0;border-top:1px solid var(--b);margin:12px 30%}.ft p{margin:4px 0}
+.ov{top:0;right:0;bottom:0;left:0;z-index:50;-webkit-backdrop-filter:blur(3px)}
 </style></head><body><div id="app"></div><div id="ts"></div>
 <script>
 const CN=["حيوانات","حشرات","أطعمة","فواكه وخضار","وظائف","أماكن","أجهزة","أشياء المنزل"];
@@ -114,9 +115,10 @@ function tg(i){S.cur.sh[i]=!S.cur.sh[i];save();R()}
 function fmt(s){return(s<0?"-":"")+Math.floor(Math.abs(s)/60)+":"+String(Math.abs(s)%60).padStart(2,"0")}
 function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},700)}catch(e){}}
 function tick(){const c=S.cur;if(!c||c.ts!=1)return;c.tl--;if(c.tl==0)beep();const e=gid("tm");if(e){e.textContent=fmt(c.tl);e.className="tm"+(c.tl<=10?" lo":"")}save()}
-function ts(v){const c=S.cur;c.ts=v;if(v==0)c.tl=S.tm;save();R()}
-function adj(n){S.cur.tl+=n;save();R()}
-function setT(){const v=parseInt(gid("tset").value);if(isNaN(v))return toast("اكتب عدد الثواني");S.cur.tl=v;save();R()}
+const bs=c=>c.base!=null?c.base:S.tm;
+function ts(v){const c=S.cur;c.ts=v;if(v==0)c.tl=bs(c);save();R()}
+function adj(n){const c=S.cur;c.tl+=n;if(c.ts!=1)c.base=Math.max(0,c.tl);save();R()}
+function setT(){const v=parseInt(gid("tset").value);if(isNaN(v))return toast("اكتب عدد الثواني");const c=S.cur;c.tl=v;if(c.ts!=1)c.base=Math.max(0,v);save();R()}
 function miss(i){const c=S.cur;if(c.g[i]<3)c.g[i]++;if(c.g[i]>=3)c.lose=i+1;save();R()}
 function undoMiss(){const c=S.cur,i=c.lose-1;c.g[i]=Math.max(0,c.g[i]-1);c.lose=0;save();R()}
 function confLose(){const c=S.cur,w=c.lose==1?"2":"1",n=nm(c.lose==1?c.p1:c.p2);fin(w);toast(n+" خسر بعد 3 تخمينات خاطئة")}
@@ -146,7 +148,7 @@ const CI={"حيوانات":"🦁","حشرات":"🐝","أطعمة":"🍕","فو�
 function tabs(){return`<div class="top"><button class="bk" onclick="go('home')">→</button><h2>${TT[S.v]||""}</h2></div>`}
 function inst(){if(window.__ip){window.__ip.prompt()}else{S.inst=1;R()}}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__ip=e});
-function rs(){const c=S.cur;c.tl=S.tm;c.ts=1;save();R()}
+function rs(){const c=S.cur;c.tl=bs(c);c.ts=1;save();R()}
 function R(){clearInterval(iv);const d=document.documentElement;d.dataset.th=S.th;applyCu();S.md=="auto"?d.removeAttribute("data-theme"):d.dataset.theme=S.md;let h="";
 if(S.v=="home"){const live=S.cur||S.rounds.length;h=`<div class="hero"><div class="logo">⚡</div><h1 class="hd">التخمين الأسرع</h1><small>خمّن كلمتك قبل خصمك</small></div><button class="big play" onclick="newM()">▶ ابدأ اللعبة</button>${live?`<button class="big s" onclick="go(S.cur?'play':'score')">⏯ متابعة المباراة</button>`:""}<div class="grid">${[["hist","📜","السجل"],["pl","👥","اللاعبون"],["cat","🗂️","الأصناف"],["set","⚙️","الإعدادات"]].map(([v,i,t])=>`<button class="tile" onclick="go('${v}')"><span>${i}</span>${t}</button>`).join("")}</div><footer class="ft"><p>💡 <b>للتثبيت:</b> من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><hr><p>تم صنع هذه اللعبة بواسطة <b>عبد الرحمن أشرف</b> باستخدام الذكاء الاصطناعي.</p><p>لا تدع اللعب يشغلك عن ذكر الله وعن واجباتك 🤍</p><p>أسألكم الدعاء لأمي 🤲</p></footer>`}
 else if(S.v=="set"){h=tabs()+`<div class="card"><h3>المظهر</h3><div class="ths">${thms()}</div>${S.th=="c"?cuUI():""}</div><div class="card"><h3>إعدادات اللعب</h3>${sel("pm","توزيع اللاعبين",[["r","عشوائي عادل"],["w","الفائز يستمر"],["m","يدوي"]])}${sel("rm","الحكم",[["f","ثابت"],["v","متغير بالتناوب"]])}${S.rm=="f"?sel("fr","الحكم الثابت",S.pl.filter(p=>!p.off).map(p=>[p.id,E(p.name)])):""}${sel("lv","تقارب الكلمتين",[["h","عالٍ"],["m","متوسط"],["l","منخفض"],["any","عشوائي"]])}${sel("tm","مدة جولة الأسئلة",[[0,"بدون مؤقت"],[30,"30 ثانية"],[60,"دقيقة"],[120,"دقيقتان"],[180,"3 دقائق"],[300,"5 دقائق"],[600,"10 دقائق"]])}</div>`}
@@ -167,7 +169,7 @@ else if(c.pv)h=`<h1>${E(nm(c.p1))} ⚔️ ${E(nm(c.p2))}</h1>${T}<p style="text-
 else h=`<h1>الحكم: ${E(nm(c.ref))}</h1>${T}<button class="s" style="width:100%;margin-top:8px" onclick="S.cur.pv=1;R()">شاشة اللاعبين</button>
 ${[[c.p1,c.a],[c.p2,c.b]].map(([id,w],i)=>`<div class="card"><b>${E(nm(id))}</b> <small>${E(w.c)}</small><div class="w" onclick="tg(${i})">${c.sh[i]?E(w.n):EYE}</div><div class="row"><span>المحاولات: <span style="color:var(--r)">${"●".repeat(c.g[i])}</span>${"○".repeat(3-c.g[i])}</span><button class="s" ${c.g[i]>=3?"disabled":""} onclick="miss(${i})">تخمين خاطئ ✗</button><button onclick="fin('${i+1}')">صحيح ✓</button></div></div>`).join("")}
 <div class="card"><h3>أسئلة مساعدة</h3><div class="row">${[3,5,10,15].map(n=>`<button class="s" onclick="genQ(${n})">${n}</button>`).join("")}<button class="s" onclick="genQ()">تغيير الكل</button><button class="s" onclick="addQ()">＋</button></div>${c.qs.map((q,i)=>`<div class="it"><span>${E(q)}</span><span><button class="x" onclick="repQ(${i})">↻</button><button class="x" onclick="hidQ(${i})">✕</button></span></div>`).join("")}<div style="margin-top:10px"><label>إضافة سؤال جديد</label><input style="width:100%" value="${E(c.nqv||"")}" placeholder="اكتب السؤال" oninput="S.cur.nqv=this.value"><label>يُضاف إلى:</label><div>${nqCats(c)}</div><button class="big s" onclick="addCQ()">حفظ السؤال</button></div></div><button class="big" onclick="S.cur.end=1;R()">إنهاء الجولة</button>`;
-if(c.lose){const L=c.lose==1?c.p1:c.p2,W=c.lose==1?c.p2:c.p1;h+=`<div class="ov"><div class="card"><h3>❌ ${E(nm(L))} أخطأ 3 مرات</h3><p>يخسر ${E(nm(L))} وينتصر ${E(nm(W))}.</p><button onclick="confLose()">تأكيد النتيجة</button><button class="s" onclick="undoMiss()">تراجع (خطأ في الضغط)</button></div></div>`}
+const lz=c.g[0]>=3?1:c.g[1]>=3?2:0;if(lz){c.lose=lz;const L=c.lose==1?c.p1:c.p2,W=c.lose==1?c.p2:c.p1;h+=`<div class="ov"><div class="card"><h3>❌ ${E(nm(L))} أخطأ 3 مرات</h3><p>يخسر ${E(nm(L))} وينتصر ${E(nm(W))}.</p><button onclick="confLose()">تأكيد النتيجة</button><button class="s" onclick="undoMiss()">تراجع (خطأ في الضغط)</button></div></div>`}
 if(c.end)h+=`<div class="ov"><div class="card"><h3>نتيجة الجولة</h3><button onclick="fin('1')">${E(nm(c.p1))} فاز</button><button onclick="fin('2')">${E(nm(c.p2))} فاز</button><button class="s" onclick="fin('d')">تعادل</button><button class="s" onclick="fin('x')">إلغاء الجولة</button><button class="s" onclick="S.cur.end=0;R()">رجوع</button></div></div>`;
 if(c.ts==1)iv=setInterval(tick,1000)}
 else{const rows=S.pl.filter(p=>S.mp.includes(p.id)||S.rounds.some(r=>[r.ref,r.p1,r.p2].includes(p.id))).map(p=>({p,s:stt(p.id)})).sort((a,b)=>b.s.pt-a.s.pt);
@@ -177,4 +179,5 @@ ${S.rounds.length?`<div class="card"><h3>الجولات</h3>${S.rounds.slice().r
 <button class="big" onclick="go('prep')">الجولة التالية</button><button class="big s" onclick="go('mp')">المشاركون والفرق</button><button class="big s" onclick="newM()">مباراة جديدة${S.hist.length?" · سابقة: "+S.hist.length:""}</button>`}
 if(S.inst)h+=`<div class="ov"><div class="card"><h3>📲 تثبيت اللعبة</h3><p>أندرويد (Chrome): ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><p>آيفون (Safari): زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p><small>للعمل دون إنترنت بالكامل ارفع حزمة PWA المرفقة على استضافة HTTPS.</small><button onclick="S.inst=0;R()">حسناً</button></div></div>`;gid("app").innerHTML=h;if(S.v=="play"&&S.cur&&S.cur.anim)spin()}
 if(S.v=="prep"&&!S.pr||S.v=="play"&&!S.cur)S.v="home";R();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
