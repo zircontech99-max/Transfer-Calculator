@@ -179,5 +179,5 @@ ${S.rounds.length?`<div class="card"><h3>الجولات</h3>${S.rounds.slice().r
 <button class="big" onclick="go('prep')">الجولة التالية</button><button class="big s" onclick="go('mp')">المشاركون والفرق</button><button class="big s" onclick="newM()">مباراة جديدة${S.hist.length?" · سابقة: "+S.hist.length:""}</button>`}
 if(S.inst)h+=`<div class="ov"><div class="card"><h3>📲 تثبيت اللعبة</h3><p>أندرويد (Chrome): ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><p>آيفون (Safari): زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p><small>للعمل دون إنترنت بالكامل ارفع حزمة PWA المرفقة على استضافة HTTPS.</small><button onclick="S.inst=0;R()">حسناً</button></div></div>`;gid("app").innerHTML=h;if(S.v=="play"&&S.cur&&S.cur.anim)spin()}
 if(S.v=="prep"&&!S.pr||S.v=="play"&&!S.cur)S.v="home";R();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(()=>{try{if(!localStorage.getItem("ofl")){localStorage.setItem("ofl","1");toast("✓ اللعبة جاهزة للعمل دون إنترنت")}}catch(e){}})}
 </script></body></html>
