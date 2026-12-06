@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تقرير الانتقالات</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b4aa5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الانتقالات">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1d2433;--muted:#6b7280;--line:#d9dde5;--accent:#0f766e;--accent-soft:#e0f2f1;--danger:#b42318;--danger-soft:#fdecea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1b212b;--text:#e8ebf0;--muted:#9aa3b2;--line:#2f3846;--accent:#2dd4bf;--accent-soft:#16332f;--danger:#f97066;--danger-soft:#3a1d1b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161d;--card:#1b212b;--text:#e8ebf0;--muted:#9aa3b2;--line:#2f3846;--accent:#2dd4bf;--accent-soft:#16332f;--danger:#f97066;--danger-soft:#3a1d1b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label,.lbl{display:block;font-weight:600;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:200px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.date{display:flex;align-items:center;gap:8px}
+.date .val{position:relative;flex:1;text-align:center;font-weight:700;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.date .val:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.date .val small{display:block;color:var(--muted);font-weight:400;font-size:.78rem;line-height:1.2}
+.date .val input{position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;display:block;opacity:0;cursor:pointer;padding:0;border:0;margin:0;font-size:16px;-webkit-appearance:none;appearance:none}
+button.nav{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:20px;cursor:pointer}
+.fld{position:relative;width:100%;min-width:0}
+.fld input{padding-inline-end:42px;min-width:0}
+.neg{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--line);color:var(--muted);font:inherit;font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation}
+.neg.on{color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.out{cursor:pointer;border:2px dashed var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-word;min-height:48px}
+.out small{display:block;color:var(--muted);margin-bottom:4px}
+.btn{touch-action:manipulation;min-height:46px;font:inherit;font-weight:700;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--card);width:100%}
+#clear{height:100%}
+.btn.danger{border-color:var(--danger);background:var(--danger-soft);color:var(--danger);width:100%}
+.btn.sm{padding:4px 14px;font-size:.95rem;min-height:40px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.hist .info{flex:1;min-width:0}
+.hist .info b{display:block}
+.hist .info span{color:var(--muted);font-size:.88rem}
+.empty{color:var(--muted);margin:0}
+h2{font-size:1rem;margin:0 0 10px}
+.set{display:grid;gap:10px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--accent);color:var(--card);padding:8px 18px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+#theme{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;width:100%}
+@media (max-width:480px){main{padding:10px}.card{padding:12px;margin-bottom:10px;border-radius:12px}textarea{min-height:150px}.hist li{flex-wrap:wrap}.hist .info{flex-basis:100%}.hist .btn.sm{flex:1}.row{gap:8px}.out{font-size:.95rem}}
+.top{display:flex;justify-content:flex-start;margin-bottom:10px}
+.help{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:20px;padding:6px 14px;font:inherit;font-size:.92rem;cursor:pointer;touch-action:manipulation}
+dialog{width:min(92vw,520px);max-height:85vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:16px;direction:rtl}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog dl{margin:0 0 14px}
+dialog dt{font-weight:700;color:var(--accent);margin-top:10px}
+dialog dd{margin:2px 0 0}
+.warn{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border:1px solid var(--danger);background:var(--danger-soft);color:var(--danger);border-radius:10px;font-size:.92rem}
+.warn[hidden]{display:none}
+.warn span{flex:1}
+.warn .btn{border-color:var(--danger);background:transparent;color:var(--danger);white-space:nowrap}
+.note{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--muted);font-size:.85rem}
+.note[hidden]{display:none}
+.note span{flex:1}
+.note button{font:inherit;font-size:.85rem;border:0;background:transparent;color:var(--accent);text-decoration:underline;cursor:pointer;padding:2px 4px;white-space:nowrap;touch-action:manipulation}
+.note.edit{color:var(--accent);font-weight:600}
+.sugg{display:inline-block;margin-top:6px;border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:14px;padding:3px 10px;font:inherit;font-size:.85rem;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:manipulation}
+.sugg[hidden]{display:none}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:14px 0 24px}
+.note.err{color:var(--danger)}
+footer .dua{margin-top:4px;font-weight:700;font-size:1rem;color:var(--text)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><button class="help" id="helpBtn" type="button">❔ تعليمات الاستخدام</button></div>
+  <div class="card">
+    <span class="lbl">التاريخ</span>
+    <div class="date">
+      <button class="nav" id="next" title="اليوم التالي">‹</button>
+      <div class="val" id="dateBox"><span id="dateTxt"></span><input type="date" id="dateIn" aria-label="اختيار التاريخ"></div>
+      <button class="nav" id="prev" title="اليوم السابق">›</button>
+    </div>
+    <div class="warn" id="warn" hidden><span id="warnTxt"></span><button class="btn sm" id="toToday" type="button">تحديث</button></div>
+    <div class="note" id="dnote" hidden><span>التاريخ الافتراضي حتى الساعة 3 عصرًا هو الأمس.</span><button id="useToday" type="button">استخدام اليوم</button></div>
+    <div class="note edit" id="editNote" hidden></div>
+  </div>
+  <div class="card row">
+    <div><label for="cust">العهدة</label><input id="cust" inputmode="decimal" placeholder="0"></div>
+    <div>
+      <label for="bal">الرصيد</label>
+      <div class="fld"><input id="bal" inputmode="decimal" placeholder="0"><button class="neg" id="neg" type="button" title="جعل القيمة سالبة" aria-label="جعل القيمة سالبة">−</button></div>
+      <button class="sugg" id="sugg" type="button" hidden></button>
+    </div>
+  </div>
+  <div class="card">
+    <label for="trips">الانتقالات</label>
+    <textarea id="trips" placeholder="8 الجيزة&#10;50 تذكرة&#10;..."></textarea>
+    <div class="note err" id="multi" hidden></div>
+  </div>
+  <div class="card"><div class="out" id="o1" data-copy></div></div>
+  <div class="card"><div class="out" id="o2" data-copy></div></div>
+  <div class="card row"><div><button class="btn primary" id="save" type="button">حفظ</button></div><div><button class="btn" id="clear" type="button" style="width:100%">تفريغ الحقول</button></div></div>
+  <div class="card">
+    <h2>السجل (آخر 3 أيام)</h2>
+    <ul class="hist" id="hist"></ul>
+  </div>
+  <div class="card">
+    <h2>الإعدادات</h2>
+    <div class="set">
+      <button id="theme" type="button"></button>
+      <button class="btn danger" id="wipe" type="button">مسح كل البيانات</button>
+    </div>
+  </div>
+<footer><div>تم عمل هذه الصفحة بواسطة عبد الرحمن اشرف باستخدام الذكاء الاصطناعي</div><div class="dua">أسألكم الدعاء لأمي</div></footer>
+</main>
+<dialog id="helpDlg">
+  <h2>طريقة الاستخدام</h2>
+  <dl>
+    <dt>التاريخ</dt><dd>اضغط عليه لاختيار أي يوم، أو استخدم السهمين للانتقال ليوم سابق أو تالٍ.</dd>
+    <dt>التاريخ الافتراضي</dt><dd>من منتصف الليل حتى الساعة 3 عصرًا (15:00) يكون الافتراضي هو تاريخ الأمس، وبعد الثالثة عصرًا يصبح تاريخ اليوم. من الساعة 6 صباحًا حتى 3 عصرًا يظهر توضيح صغير تحت التاريخ مع زر «استخدام اليوم» إن أردت اليوم بدل الأمس.</dd>
+    <dt>التاريخ عند فتح الصفحة</dt><dd>إذا كانت كل الحقول فارغة، أو الرصيد وحده مكتوبًا، يُحدَّث التاريخ تلقائيًا إلى الافتراضي. أما إذا كانت العهدة أو الانتقالات مكتوبة (مع الرصيد أو بدونه) فيُستعاد التاريخ المحفوظ كما تركته.</dd>
+    <dt>تنبيه التاريخ</dt><dd>يظهر تنبيه أحمر إذا كان التاريخ المعروض غير التاريخ الافتراضي الحالي (ويُقبل تاريخ اليوم أيضًا بين 6 صباحًا و3 عصرًا). زر «تحديث» يعيده للتاريخ الافتراضي. لا يظهر التنبيه أثناء تعديل يوم من السجل.</dd>
+    <dt>العهدة والرصيد</dt><dd>اكتب المبلغ الذي معك في العهدة، والمتبقي من قبل في الرصيد.</dd>
+    <dt>زر (−) داخل الرصيد</dt><dd>يجعل الرصيد سالبًا (عليك مبلغ). اضغطه مرة ثانية لإلغاء السالب.</dd>
+    <dt>اقتراح آخر باقي</dt><dd>عندما يكون الرصيد فارغًا ويوجد باقي في آخر يوم محفوظ بالسجل، يظهر زر صغير تحت الرصيد لإدخاله بضغطة واحدة.</dd>
+    <dt>الانتقالات</dt><dd>اكتب كل بند في سطر مثل «8 الجيزة». يُحتسب أول رقم في كل سطر فقط، فإن كان في السطر أكثر من رقم يظهر تنبيه صغير تحت الخانة. والسطر الذي ليس فيه أي رقم لا يدخل في المجموع، ويظهر في التقرير بين ==> و <==.</dd>
+    <dt>المجموع والتقرير</dt><dd>اضغط على أي مربع منهما لنسخه. تتحول كل الأرقام العربية إلى إنجليزية في التقرير. الباقي = العهدة + الرصيد − مجموع الانتقالات.</dd>
+    <dt>حفظ</dt><dd>يحفظ اليوم في السجل ثم يفرّغ العهدة والانتقالات، ويضع الباقي في الرصيد، ويحدّث التاريخ إلى الافتراضي. حفظ نفس التاريخ مرة ثانية يستبدل المحفوظ.</dd>
+    <dt>تفريغ الحقول</dt><dd>يمسح الحقول ويرجع التاريخ إلى الافتراضي دون تغيير السجل.</dd>
+    <dt>السجل</dt><dd>يحتفظ بآخر 3 أيام محفوظة. «حذف» يزيل اليوم من السجل.</dd>
+    <dt>فتح يوم من السجل</dt><dd>«فتح» يضع بيانات اليوم في الحقول للتعديل، ويتحول زر الحفظ إلى «حفظ التعديلات» وزر التفريغ إلى «إلغاء التعديل». بعد حفظ التعديلات (أو الإلغاء) تعود الصفحة كما كانت قبل الفتح بالضبط.</dd>
+    <dt>الإعدادات</dt><dd>تبديل الوضع الليلي والنهاري (يتذكر اختيارك)، و«مسح كل البيانات» يحذف الحقول والسجل نهائيًا بعد تأكيد.</dd>
+    <dt>الحفظ التلقائي</dt><dd>كل ما تكتبه يُحفظ تلقائيًا ويعود عند فتح الصفحة، وكذلك حالة تعديل يوم من السجل.</dd>
+    <dt>التثبيت على الهاتف</dt><dd>عند رفع الملفات على استضافة HTTPS يمكن تثبيت الصفحة كتطبيق من قائمة المتصفح («تثبيت التطبيق» في أندرويد، أو «إضافة إلى الشاشة الرئيسية» في آيفون)، وتعمل بدون إنترنت.</dd>
+  </dl>
+  <button class="btn primary" id="helpClose" type="button">إغلاق</button>
+</dialog>
+<div class="toast" id="toast">تم النسخ ✓</div>
+<script>
+const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const isoOf=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
+const fromIso=s=>{const [y,m,dd]=s.split("-").map(Number);return new Date(y,m-1,dd,12,0,0,0)};
+const fmt=x=>`${DAYS[x.getDay()]} ${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`;
+
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+
+// التاريخ الافتراضي: قبل الساعة 15 → الأمس، وبعدها → اليوم
+function dayAt(off){const x=new Date();x.setDate(x.getDate()+off);x.setHours(12,0,0,0);return x}
+function defaultDate(){return dayAt(new Date().getHours()<15?-1:0)}
+let d=defaultDate();
+// حالة تعديل يوم من السجل: {editDate, backup}
+let editing=store.get("edit");
+
+function norm(s){
+  return s.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632)
+          .replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776)
+          .replace(/٫/g,".");
+}
+// أرقام كل صف على حدة (بعد توحيد الأرقام العربية)
+function rowNums(text){return norm(text||"").split("\n").map(l=>l.match(/\d+(?:\.\d+)?/g)||[])}
+// يُحتسب أول رقم فقط في كل صف
+function sumNums(text){
+  const t=rowNums(text).reduce((a,m)=>a+(m.length?parseFloat(m[0]):0),0);
+  return Math.round(t*1000)/1000;
+}
+function num(v){const x=parseFloat(norm(v||"").replace(/[^\d.\-]/g,""));return isNaN(x)?0:x}
+const r=x=>Math.round(x*1000)/1000;
+const leftOf=h=>r(num(h.cust)+num(h.bal)-sumNums(h.trips));
+
+function setFields(o){d=fromIso(o.date);$("cust").value=o.cust||"";$("bal").value=o.bal||"";$("trips").value=o.trips||""}
+function curState(){return{date:isoOf(d),cust:$("cust").value,bal:$("bal").value,trips:$("trips").value}}
+
+// آخر باقي مسجل في السجل (يستثنى اليوم المفتوح للتعديل)
+function lastLeft(){
+  const l=(store.get("hist")||[]).filter(h=>!editing||h.date!==editing.editDate);
+  return l.length?leftOf(l[0]):0;
+}
+
+function dateNotice(){
+  const h=new Date().getHours(), def=defaultDate(), cur=isoOf(d);
+  const isDef=cur===isoOf(def), isToday=cur===isoOf(dayAt(0));
+  const early=h>=6&&h<15;
+  const okDate=isDef||(early&&isToday);
+  const warnOn=!editing&&!okDate;
+  $("warn").hidden=!warnOn;
+  if(warnOn) $("warnTxt").textContent="⚠️ التاريخ المعروض ليس التاريخ الافتراضي الحالي ("+fmt(def)+")";
+  $("dnote").hidden=!(!editing&&early&&isDef);
+  $("editNote").hidden=!editing;
+  if(editing) $("editNote").textContent="✏️ تعدّل الآن يومًا من السجل: "+fmt(fromIso(editing.editDate));
+}
+
+function render(){
+  $("dateTxt").textContent=fmt(d);
+  $("dateIn").value=isoOf(d);
+  const trips=$("trips").value;
+  const total=sumNums(trips);
+  const cust=num($("cust").value), bal=num($("bal").value);
+  const left=r(cust+bal-total);
+  const rows=trips.split("\n"), rn=rowNums(trips), lines=[], multi=[];
+  rows.forEach((l,i)=>{
+    if(rn[i].length>1) multi.push(i+1);
+    const t=l.replace(/\s+$/,"");
+    if(!t.trim()) return;
+    lines.push(rn[i].length?t:"==> "+t.trim()+" <==");
+  });
+  $("multi").hidden=!multi.length;
+  if(multi.length) $("multi").textContent="⚠️ "+(multi.length>1?"الصفوف ":"الصف ")+multi.join("، ")+" فيه أكثر من رقم، تم احتساب الرقم الأول فقط.";
+  $("neg").classList.toggle("on",bal<0||norm($("bal").value).trim().startsWith("-"));
+  const sl=lastLeft(), showS=!editing&&!$("bal").value.trim()&&sl!==0;
+  $("sugg").hidden=!showS;
+  if(showS){$("sugg").dataset.v=String(sl);$("sugg").textContent="↩ إدخال آخر باقي: "+sl}
+  $("save").textContent=editing?"حفظ التعديلات":"حفظ";
+  $("clear").textContent=editing?"إلغاء التعديل":"تفريغ الحقول";
+  $("o1").innerHTML="<small>مجموع الانتقالات (اضغط للنسخ)</small>";
+  $("o1").dataset.text=String(total);
+  $("o1").append(document.createTextNode("مجموع الانتقالات: "+total));
+  const rep=norm(`> ${fmt(d)}\n\nالعهدة: ${r(cust)}\nالرصيد: ${r(bal)}\n\nالانتقالات:\n${lines.join("\n")}\n\nمجموع الانتقالات: ${total}\nالباقي: ${left}`);
+  $("o2").innerHTML="<small>التقرير الشامل (اضغط للنسخ)</small>";
+  $("o2").dataset.text=rep;
+  $("o2").append(document.createTextNode(rep));
+  dateNotice();
+  store.set("draft",curState());
+}
+
+$("dateIn").addEventListener("change",e=>{if(e.target.value){d=fromIso(e.target.value);render()}});
+$("dateIn").addEventListener("click",()=>{try{$("dateIn").showPicker()}catch(_){}});
+$("prev").onclick=()=>{d.setDate(d.getDate()-1);render()};
+$("next").onclick=()=>{d.setDate(d.getDate()+1);render()};
+["cust","bal","trips"].forEach(i=>$(i).addEventListener("input",render));
+$("toToday").onclick=()=>{d=defaultDate();render();toast("تم تحديث التاريخ ✓")};
+$("useToday").onclick=()=>{d=dayAt(0);render()};
+$("sugg").onclick=()=>{$("bal").value=$("sugg").dataset.v;render()};
+
+$("neg").onclick=()=>{
+  let v=$("bal").value.trim();
+  if(v.startsWith("-")||v.startsWith("−")) v=v.slice(1); else v="-"+v;
+  $("bal").value=v;render();
+};
+
+function toast(msg){const t=$("toast");t.textContent=msg||"تم النسخ ✓";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1200)}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){const a=document.createElement("textarea");a.value=text;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}
+  toast();
+}
+document.querySelectorAll("[data-copy]").forEach(el=>el.addEventListener("click",()=>copy(el.dataset.text||"")));
+
+// الخروج من وضع التعديل مع استعادة الصفحة السابقة
+function exitEdit(){
+  if(!editing)return;
+  const b=editing.backup;
+  editing=null;store.del("edit");
+  setFields(b);render();
+}
+
+function renderHist(){
+  const list=store.get("hist")||[], ul=$("hist");
+  ul.innerHTML="";
+  if(!list.length){const li=document.createElement("p");li.className="empty";li.textContent="لا توجد أيام محفوظة. اضغط «حفظ» لحفظ اليوم الحالي.";ul.appendChild(li);return}
+  list.forEach((h,i)=>{
+    const li=document.createElement("li");
+    if(editing&&h.date===editing.editDate) li.style.borderColor="var(--accent)";
+    const info=document.createElement("div");info.className="info";
+    const b=document.createElement("b");b.textContent=fmt(fromIso(h.date));
+    const s=document.createElement("span");
+    s.textContent=`المجموع: ${sumNums(h.trips)} • الباقي: ${leftOf(h)}`;
+    info.append(b,s);
+    const open=document.createElement("button");open.className="btn sm";open.type="button";open.textContent="فتح";
+    open.onclick=()=>{
+      if(!editing) editing={editDate:h.date,backup:curState()}; else editing.editDate=h.date;
+      store.set("edit",editing);
+      setFields(h);render();renderHist();
+      window.scrollTo({top:0,behavior:"smooth"});toast("تم فتح اليوم للتعديل ✓");
+    };
+    const del=document.createElement("button");del.className="btn sm";del.type="button";del.textContent="حذف";
+    del.onclick=()=>{
+      const l=store.get("hist")||[];l.splice(i,1);store.set("hist",l);
+      if(editing&&h.date===editing.editDate) exitEdit(); else render();
+      renderHist();
+    };
+    li.append(info,open,del);ul.appendChild(li);
+  });
+}
+
+$("save").onclick=()=>{
+  const item=curState();
+  let list=store.get("hist")||[];
+  if(editing){
+    const idx=list.findIndex(h=>h.date===editing.editDate);
+    list=list.filter(h=>h.date!==editing.editDate&&h.date!==item.date);
+    list.splice(Math.min(idx<0?0:idx,list.length),0,item);
+    store.set("hist",list.slice(0,3));
+    exitEdit();renderHist();toast("تم حفظ التعديلات ✓");
+    return;
+  }
+  list=list.filter(h=>h.date!==item.date);
+  list.unshift(item);
+  store.set("hist",list.slice(0,3));
+  const left=leftOf(item);
+  $("cust").value="";$("trips").value="";$("bal").value=left?String(left):"";
+  d=defaultDate();
+  render();renderHist();toast("تم الحفظ ✓");
+};
+$("clear").onclick=()=>{
+  if(editing){exitEdit();renderHist();toast("تم إلغاء التعديل ✓");return}
+  $("cust").value="";$("bal").value="";$("trips").value="";
+  d=defaultDate();render();toast("تم تفريغ الحقول ✓");
+};
+
+// الوضع الليلي / النهاري
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function paintBtn(){$('theme').textContent=isDark()?'☀️ التبديل إلى الوضع النهاري':'🌙 التبديل إلى الوضع الليلي'}
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+$('theme').onclick=()=>{const n=isDark()?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}paintBtn()};
+
+// التعليمات
+$("helpBtn").onclick=()=>{const dl=$("helpDlg");if(dl.showModal)dl.showModal();else dl.setAttribute("open","")};
+$("helpClose").onclick=()=>$("helpDlg").close();
+$("helpDlg").addEventListener("click",e=>{if(e.target===$("helpDlg"))$("helpDlg").close()});
+
+// مسح كل البيانات
+$("wipe").onclick=()=>{
+  if(!confirm("سيتم مسح الحقول والسجل المحفوظ. هل أنت متأكد؟")) return;
+  store.del("draft");store.del("hist");store.del("edit");editing=null;
+  $("cust").value="";$("bal").value="";$("trips").value="";
+  d=defaultDate();
+  render();renderHist();toast("تم مسح البيانات ✓");
+};
+
+// استرجاع آخر ما كُتب عند التحميل
+const dr=store.get("draft");
+if(dr){
+  $("cust").value=dr.cust||"";$("bal").value=dr.bal||"";$("trips").value=dr.trips||"";
+  // التاريخ يُحدَّث تلقائيًا إذا كان الرصيد وحده مكتوبًا أو كانت كل الحقول فارغة، وإلا يُستعاد المحفوظ
+  const onlyBalOrEmpty=!(dr.cust||"").trim()&&!(dr.trips||"").trim();
+  if(dr.date&&(editing||!onlyBalOrEmpty)) d=fromIso(dr.date);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)dateNotice()});
+setInterval(dateNotice,60000);
+render();renderHist();paintBtn();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
